@@ -42,6 +42,12 @@ public final class FrostyConfig {
          * Off by default: without a camera the assist cannot see a tip, so it must not feed.
          */
         public static final boolean FEED_WITHOUT_HIVE_STATE = false;
+        /**
+         * The team ran Pedro AutoTune on Frosty but the values are NOT in pedro/Constants.java
+         * (every gain there is 0). Set true only after pasting them in; until then nothing that
+         * follows a Pedro path may run, and Pinpoint pod offsets (0) make odometry approximate.
+         */
+        public static final boolean PEDRO_CONSTANTS_FILLED = false;
 
         private Features() {}
     }
