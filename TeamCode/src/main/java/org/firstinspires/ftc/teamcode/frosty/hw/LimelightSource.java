@@ -38,6 +38,8 @@ public final class LimelightSource {
     private final EventLog log;
     private final double transportMs = FrostyConfig.Camera.TRANSPORT_LATENCY.value;
     private final double minBallScore = FrostyConfig.Vision.MIN_BALL_CONFIDENCE.value;
+    private double lastStamp = Double.NaN;
+    private int lastPipeline = -1;
 
     private LimelightSource(Limelight3A ll, PipelineScheduler sched, EventLog log) {
         this.ll = ll;
@@ -65,10 +67,17 @@ public final class LimelightSource {
             boolean ok = ll.pipelineSwitch(sched.active());
             log.emit(LogEvent.of("pipeline_switch", now).put("to", sched.active()).put("gen", sched.generation())
                     .put("owner", sched.owner()).put("sent", ok));
+            if (!ok) sched.commandFailed();   // retried next loop
         }
         LLResult r = ll.getLatestResult();
         if (r == null) return VisionFrame.none("no_result", now, sched.generation());
         if (!r.isValid()) return VisionFrame.none("invalid_result", now, sched.generation());
+        // The SDK returns the same latest result every loop until a new one arrives: report a
+        // repeat as "duplicate" once here, so no consumer reprocesses or re-logs it.
+        if (r.getPipelineIndex() == lastPipeline && Double.compare(r.getTimestamp(), lastStamp) == 0)
+            return VisionFrame.none("duplicate", now, sched.generation());
+        lastPipeline = r.getPipelineIndex();
+        lastStamp = r.getTimestamp();
         List<VisionFrame.TagSighting> tags = new ArrayList<>();
         List<LLResultTypes.FiducialResult> fids = r.getFiducialResults();
         if (fids != null) {

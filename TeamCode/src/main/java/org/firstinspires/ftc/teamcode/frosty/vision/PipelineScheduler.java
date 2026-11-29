@@ -70,6 +70,11 @@ public final class PipelineScheduler {
         return p;
     }
 
+    /** The camera refused the switch: send it again next loop. */
+    public void commandFailed() {
+        pendingCommand = true;
+    }
+
     public int active() { return active; }
 
     public long generation() { return generation; }

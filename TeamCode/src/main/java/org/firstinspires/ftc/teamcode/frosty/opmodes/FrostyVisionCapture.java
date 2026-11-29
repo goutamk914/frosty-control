@@ -66,8 +66,11 @@ public class FrostyVisionCapture extends LinearOpMode {
                 VisionFrame f = cam != null ? cam.read(now) : VisionFrame.none("no_camera", now, 0);
                 if (f.valid && !f.sameResultAs(last)) logFrame(rt, f, now);
                 if (f.valid) last = f;
-                HiveObservation r = red.update(f, 0, now);
-                HiveObservation b = blue.update(f, 0, now);
+                // HIVE estimators only see tag-pipeline frames (a ball frame has no tags by design).
+                VisionFrame tagFrame = sched.active() == FrostyConfig.Vision.PIPELINE_TAGS ? f
+                        : VisionFrame.none("ball_pipeline_active", now, sched.generation());
+                HiveObservation r = red.update(tagFrame, 0, now);
+                HiveObservation b = blue.update(tagFrame, 0, now);
 
                 if (gamepad1.a && !pA && cam != null) {
                     String name = rt.runId + "_" + (++snaps);

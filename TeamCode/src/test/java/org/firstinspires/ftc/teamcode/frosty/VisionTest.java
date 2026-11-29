@@ -76,6 +76,8 @@ public class VisionTest {
         assertTrue(s.needsCommand());
         assertFalse(s.needsCommand());
         assertEquals(1, s.generation());
+        s.commandFailed();                       // camera refused: must be re-sent
+        assertTrue(s.needsCommand());
     }
 
     @Test
