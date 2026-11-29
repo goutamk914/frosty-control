@@ -42,6 +42,7 @@ public class LocalizationTest {
     // Synthetic geometry: a tag 40 in up, tilted, facing roughly down-and-toward -X.
     private static final Rigid3 TAG34 = Rigid3.fromYpr(Math.PI, Math.toRadians(70), 0.1, 72, 72, 40);
     private static final Rigid3 CAM_ON_ROBOT = Rigid3.fromYpr(Math.toRadians(5), Math.toRadians(-25), 0, 6, 1, 10);
+    private static final double CAM_FWD = 6, CAM_LEFT = 1, CAM_H = 10;
 
     private static final TagPoseSolver.HiveRestState RED_AUDIENCE_UP = new TagPoseSolver.HiveRestState() {
         @Override
@@ -56,16 +57,21 @@ public class LocalizationTest {
         return new LocalizationManager.Gains(xy, 0, 300);
     }
 
-    /** Camera pose in tag frame that a robot at {@code robot} would observe. */
-    private static Rigid3 cameraInTagFor(Pose2d robot, Rigid3 tagInField) {
+    /** Lens position in the tag frame that a robot at {@code robot} would observe. */
+    private static double[] lensInTagFor(Pose2d robot, Rigid3 tagInField) {
         Rigid3 robot3 = Rigid3.fromYpr(robot.heading, 0, 0, robot.x, robot.y, 0);
-        return tagInField.inverse().compose(robot3).compose(CAM_ON_ROBOT);
+        Rigid3 lensInTag = tagInField.inverse().compose(robot3).compose(CAM_ON_ROBOT);
+        return new double[]{lensInTag.x, lensInTag.y, lensInTag.z};
     }
 
     private static VisionFrame tagFrame(long readNanos, double stamp, Pose2d robot, int... ids) {
         List<VisionFrame.TagSighting> tags = new ArrayList<>();
-        for (int id : ids) tags.add(new VisionFrame.TagSighting(id, 0, 10, 1, cameraInTagFor(robot, TAG34)));
+        for (int id : ids) tags.add(new VisionFrame.TagSighting(id, 0, 10, 1, lensInTagFor(robot, TAG34)));
         return new VisionFrame(0, 0, stamp, readNanos, 0, 0, 0, 0, tags, null);
+    }
+
+    private static TagPoseSolver solver(TagFieldMap map) {
+        return new TagPoseSolver(map, CAM_FWD, CAM_LEFT, CAM_H);
     }
 
     private static VisionPoseMeasurement meas(long capture, double stamp, Pose2d p) {
@@ -75,39 +81,42 @@ public class LocalizationTest {
     // ------------------------------------------------------------ solver / frames
 
     @Test
-    public void solverRecoversRobotPoseThroughMountAndTag() {
+    public void solverRecoversRobotPositionThroughMountAndTag() {
         TagFieldMap map = TagFieldMap.builder("synthetic").put(34, CellSide.AUDIENCE, TAG34).build();
-        TagPoseSolver solver = new TagPoseSolver(map, CAM_ON_ROBOT);
         Pose2d truth = new Pose2d(40, 60, Math.toRadians(30));
-        TagPoseSolver.Result r = solver.solve(tagFrame((long) (100 * MS), 1, truth, 34), RED_AUDIENCE_UP);
+        TagPoseSolver.Result r = solver(map).solve(tagFrame((long) (100 * MS), 1, truth, 34), RED_AUDIENCE_UP,
+                truth.heading);
         assertNotNull(r.reason, r.measurement);
         assertEquals(truth.x, r.measurement.pose.x, 1e-6);
         assertEquals(truth.y, r.measurement.pose.y, 1e-6);
-        assertEquals(truth.heading, r.measurement.pose.heading, 1e-6);
         assertEquals(0, r.measurement.zErrorIn, 1e-6);
+        assertFalse("heading is not observed: position only", r.measurement.headingObservable);
     }
 
     @Test
-    public void solverHandlesHeadingNearSeam() {
+    public void solverPositionIsCorrectNearHeadingSeamAndUsesOdometryHeading() {
         TagFieldMap map = TagFieldMap.builder("synthetic").put(34, CellSide.AUDIENCE, TAG34).build();
-        TagPoseSolver solver = new TagPoseSolver(map, CAM_ON_ROBOT);
         Pose2d truth = new Pose2d(30, 70, Math.toRadians(179.5));
-        VisionPoseMeasurement m = solver.solve(tagFrame(0, 1, truth, 34), RED_AUDIENCE_UP).measurement;
-        assertEquals(0, Math.abs(Math.toDegrees(m.pose.heading)) - 179.5, 1e-6);
+        VisionPoseMeasurement m = solver(map).solve(tagFrame(0, 1, truth, 34), RED_AUDIENCE_UP, truth.heading).measurement;
+        assertEquals(30, m.pose.x, 1e-6);
+        assertEquals(70, m.pose.y, 1e-6);
+        assertEquals(truth.heading, m.pose.heading, 1e-12);
+        assertEquals("no heading -> no measurement", "no_heading_at_capture",
+                solver(map).solve(tagFrame(0, 2, truth, 34), RED_AUDIENCE_UP, Double.NaN).reason);
     }
 
     @Test
     public void solverRefusesMovingHiveUnmappedTagsAndNoTags() {
         TagFieldMap map = TagFieldMap.builder("synthetic").put(34, CellSide.AUDIENCE, TAG34).build();
-        TagPoseSolver solver = new TagPoseSolver(map, CAM_ON_ROBOT);
+        TagPoseSolver solver = solver(map);
         Pose2d p = new Pose2d(40, 60, 0);
         TagPoseSolver.HiveRestState moving = new TagPoseSolver.HiveRestState() {
             @Override
             public CellSide upSide(Alliance hive) { return null; }
         };
-        assertEquals("hive_not_stable", solver.solve(tagFrame(0, 1, p, 34), moving).reason);
-        assertEquals("tag_not_in_map", solver.solve(tagFrame(0, 1, p, 35), RED_AUDIENCE_UP).reason);
-        assertEquals("no_tags", solver.solve(tagFrame(0, 1, p), RED_AUDIENCE_UP).reason);
+        assertEquals("hive_not_stable", solver.solve(tagFrame(0, 1, p, 34), moving, 0).reason);
+        assertEquals("tag_not_in_map", solver.solve(tagFrame(0, 1, p, 35), RED_AUDIENCE_UP, 0).reason);
+        assertEquals("no_tags", solver.solve(tagFrame(0, 1, p), RED_AUDIENCE_UP, 0).reason);
         assertTrue(TagFieldMap.unmeasured().isEmpty());
     }
 

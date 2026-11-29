@@ -5,16 +5,13 @@ import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
-import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 import org.firstinspires.ftc.teamcode.frosty.core.FrostyConfig;
 import org.firstinspires.ftc.teamcode.frosty.log.EventLog;
 import org.firstinspires.ftc.teamcode.frosty.log.LogEvent;
 import org.firstinspires.ftc.teamcode.frosty.vision.PipelineScheduler;
-import org.firstinspires.ftc.teamcode.frosty.vision.Rigid3;
 import org.firstinspires.ftc.teamcode.frosty.vision.VisionFrame;
 
 import java.util.ArrayList;
@@ -77,7 +74,7 @@ public final class LimelightSource {
         if (fids != null) {
             for (LLResultTypes.FiducialResult f : fids) {
                 tags.add(new VisionFrame.TagSighting(f.getFiducialId(), f.getTargetXDegrees(),
-                        f.getTargetYDegrees(), f.getTargetArea(), toFrostyTagFrame(f.getCameraPoseTargetSpace())));
+                        f.getTargetYDegrees(), f.getTargetArea(), lensPosInTag(f.getCameraPoseTargetSpace())));
             }
         }
         List<VisionFrame.BallSighting> balls = new ArrayList<>();
@@ -97,25 +94,20 @@ public final class LimelightSource {
     }
 
     /**
-     * Limelight "camera pose in target space" -> frosty tag frame (inches; +X right, +Y up,
-     * +Z out of the tag toward the viewer).
+     * Limelight "camera pose in target space" -> lens POSITION in the frosty tag frame
+     * (inches; +X right, +Y up, +Z out of the printed face toward the viewer). Rotation is
+     * deliberately NOT used (see TagPoseSolver: position-only).
      * <p>
-     * ASSUMPTION, UNVERIFIED: Limelight target space is +X right, +Y DOWN, +Z out of the tag,
-     * and the SDK's Pose3D carries it unchanged (meters, yaw/pitch/roll). We therefore flip Y
-     * (position y -> -y, rotation conjugated by diag(1,-1,1)). This must be checked with the
-     * PROJECT3 "tag convention" test before FrostyConfig.Loc.TAG_CONVENTION_VERIFIED is set.
+     * ASSUMPTION, UNVERIFIED: Limelight target-space Y points DOWN and the SDK's Pose3D carries
+     * meters unchanged, so y is negated. As documented, (+X right, +Y down, +Z out) would be
+     * left-handed, which is exactly why this must be checked on the real camera (PROJECT3
+     * "tag convention" test: move the camera right/up/back from a tag and watch x/y/z) before
+     * FrostyConfig.Loc.TAG_CONVENTION_VERIFIED is set.
      */
-    static Rigid3 toFrostyTagFrame(Pose3D p) {
-        if (p == null) return null;
+    static double[] lensPosInTag(Pose3D p) {
+        if (p == null || p.getPosition() == null) return null;
         Position pos = p.getPosition().toUnit(DistanceUnit.INCH);
-        YawPitchRollAngles o = p.getOrientation();
-        Rigid3 ll = Rigid3.fromYpr(o.getYaw(AngleUnit.RADIANS), o.getPitch(AngleUnit.RADIANS),
-                o.getRoll(AngleUnit.RADIANS), pos.x, pos.y, pos.z);
-        double[] m = new double[9];
-        for (int i = 0; i < 3; i++)
-            for (int j = 0; j < 3; j++)
-                m[i * 3 + j] = ((i == 1) ^ (j == 1) ? -1 : 1) * ll.rot(i, j);
-        return Rigid3.fromMatrix(m, pos.x, -pos.y, pos.z);
+        return new double[]{pos.x, -pos.y, pos.z};
     }
 
     /** Save a Limelight snapshot on the camera (for annotated evidence images). */

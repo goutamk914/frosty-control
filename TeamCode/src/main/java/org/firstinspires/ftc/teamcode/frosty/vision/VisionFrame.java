@@ -37,17 +37,19 @@ public final class VisionFrame {
         /** Percent of image. */
         public final double area;
         /**
-         * Camera pose in the tag's frame, inches/radians, in the frosty tag convention
-         * (see {@code hw.LimelightSource}). Null if the camera did not provide one.
+         * Camera lens POSITION in the tag's frame, inches {x, y, z}, frosty tag convention
+         * (+X right, +Y up, +Z out of the printed face; see {@code hw.LimelightSource}).
+         * Null if the camera did not provide one. Only position is used: the camera's
+         * reported rotation is not used until its axis convention is verified on Frosty.
          */
-        public final Rigid3 cameraInTag;
+        public final double[] cameraPosInTag;
 
-        public TagSighting(int id, double txDeg, double tyDeg, double area, Rigid3 cameraInTag) {
+        public TagSighting(int id, double txDeg, double tyDeg, double area, double[] cameraPosInTag) {
             this.id = id;
             this.txDeg = txDeg;
             this.tyDeg = tyDeg;
             this.area = area;
-            this.cameraInTag = cameraInTag;
+            this.cameraPosInTag = cameraPosInTag == null ? null : cameraPosInTag.clone();
         }
     }
 
