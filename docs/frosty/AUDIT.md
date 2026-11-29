@@ -39,14 +39,14 @@ Every test uses **synthetic** inputs. None of this is evidence of robot behaviou
 
 | Severity | Finding | Done |
 |---|---|---|
-| HIGH | FAULT kept assist ownership | Fixed, `4c5db42` |
-| HIGH | Incomplete blocker lists; baseline gated only on Pedro | Fixed, `47d872f` |
-| MEDIUM | Duplicate frames re-solved/re-logged every loop | Fixed, `e1bf5b2` |
-| MEDIUM | TeleOp depended on the Pinpoint | Fixed, `63ad5c4` |
-| MEDIUM | Tracks not shifted by corrections; stale replan flag | Fixed, `a756b1e` |
-| MEDIUM | Pose freshness only checked NaN | Fixed, `a756b1e` |
-| MEDIUM | FINAL unbounded / ignored the corridor | Fixed, `a756b1e` |
-| MEDIUM | Failed pipeline switch never retried; capture fed ball frames to HIVE | Fixed, `e1bf5b2` |
+| HIGH | FAULT kept assist ownership | Fixed, `cb32294` |
+| HIGH | Incomplete blocker lists; baseline gated only on Pedro | Fixed, `cb48484` |
+| MEDIUM | Duplicate frames re-solved/re-logged every loop | Fixed, `1b155d9` |
+| MEDIUM | TeleOp depended on the Pinpoint | Fixed, `a5673a8` |
+| MEDIUM | Tracks not shifted by corrections; stale replan flag | Fixed, `0db9ab1` |
+| MEDIUM | Pose freshness only checked NaN | Fixed, `0db9ab1` |
+| MEDIUM | FINAL unbounded / ignored the corridor | Fixed, `0db9ab1` |
+| MEDIUM | Failed pipeline switch never retried; capture fed ball frames to HIVE | Fixed, `1b155d9` |
 | MEDIUM | Per-loop allocations / unthrottled diagnostic telemetry | Not fixed (minor); measure on robot |
 | note | Flywheel power 0.56 is duplicated in `FrostyConfig` and `qual1main.java` | Not fixed: `qual1main.java` is left untouched on purpose. Change both together. |
 
