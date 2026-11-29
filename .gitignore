@@ -84,7 +84,7 @@ lint/tmp/
 .claude/worktrees/
 
 # Local-only copies — never push
-**/diddy2.java
+**/qual1main2.java
 backups/
 
 # frosty: local analysis outputs (raw robot logs are kept under logs/raw and ARE committed)

@@ -45,7 +45,7 @@ public class Constants {
                 c.frontRightName.set("frontRight");
                 c.backRightName.set("backRight");
 
-                // Matches Diddy.java, whose driving was confirmed correct on the robot
+                // Matches qual1main.java, whose driving was confirmed correct on the robot
                 // (it sets FL F, BL R, FR F, BR R and then negates FR/BR power). Confirm with
                 // the Mecanum Tuner.
                 c.frontLeftDirection.set(DcMotorSimple.Direction.FORWARD);

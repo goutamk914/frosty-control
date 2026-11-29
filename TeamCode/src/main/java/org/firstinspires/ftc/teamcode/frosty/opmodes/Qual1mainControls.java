@@ -3,8 +3,8 @@ package org.firstinspires.ftc.teamcode.frosty.opmodes;
 import org.firstinspires.ftc.teamcode.frosty.hw.FrostyHardware.IntakeMode;
 
 /**
- * qual1main.java's ("Diddy TeleOp") gamepad-1 mapping, extracted as pure logic so the new
- * OpModes drive exactly like the competition TeleOp (proven by DiddyControlsTest):
+ * qual1main.java's ("qual1main TeleOp") gamepad-1 mapping, extracted as pure logic so the new
+ * OpModes drive exactly like the competition TeleOp (proven by Qual1mainControlsTest):
  * <pre>
  *   left stick         forward/back (Y) and strafe (X), robot-centric
  *   right stick X      turn
@@ -15,7 +15,7 @@ import org.firstinspires.ftc.teamcode.frosty.hw.FrostyHardware.IntakeMode;
  * </pre>
  * Outputs use frosty conventions: forward +, LEFT +, CCW +.
  */
-public final class DiddyControls {
+public final class Qual1mainControls {
 
     public static final double PRECISE_SCALE = 0.35;   // qual1main.PRECISE_SCALE
 

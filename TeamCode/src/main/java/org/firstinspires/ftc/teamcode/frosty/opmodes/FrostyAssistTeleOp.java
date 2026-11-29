@@ -33,7 +33,7 @@ import org.firstinspires.ftc.teamcode.frosty.vision.VisionFrame;
 import java.util.List;
 
 /**
- * Frosty Assist TeleOp: Diddy TeleOp's controls, unchanged, PLUS (when enabled and calibrated):
+ * Frosty Assist TeleOp: qual1main TeleOp's controls, unchanged, PLUS (when enabled and calibrated):
  * <ul>
  *   <li>LEFT TRIGGER (hold): HIVE-aware shooting assist (Project 1). It turns the robot onto
  *       the target and opens the stopper only when every readiness condition holds. The
@@ -41,8 +41,8 @@ import java.util.List;
  *   <li>Y: request a camera relocalization (Project 3), applied only once the robot is still.</li>
  * </ul>
  * While a feature is blocked (all are, as of 2026-11-28), its button does nothing and the
- * Driver Station shows why. Everything else behaves exactly like "Diddy TeleOp", which stays
- * on the robot unchanged as the fallback: to go back, just select Diddy TeleOp.
+ * Driver Station shows why. Everything else behaves exactly like "qual1main TeleOp", which stays
+ * on the robot unchanged as the fallback: to go back, just select qual1main TeleOp.
  * <p>
  * Pose: Pedro's PinpointLocalizer on its own (no path follower), so driving does not depend on
  * Pedro's drivetrain tuning. Pinpoint offsets come from pedro/Constants (currently 0: see
@@ -95,7 +95,7 @@ public abstract class FrostyAssistTeleOp extends LinearOpMode {
             TagPoseSolver solver = FrostyFactory.tagSolver(map);
             FlywheelMonitor fly = FrostyFactory.flywheelMonitor(rt.log);
             assist = FrostyFactory.shootingAssist(rt.log, "teleop", now);
-            DiddyControls controls = new DiddyControls();
+            Qual1mainControls controls = new Qual1mainControls();
 
             telemetry.addData("Build", FrostyRuntime.BUILD + " / " + FrostyConfig.CONFIG_VERSION);
             telemetry.addData("Camera", hasCam ? "Limelight found" : "NONE (vision features off)");
@@ -194,7 +194,7 @@ public abstract class FrostyAssistTeleOp extends LinearOpMode {
 
     private void showTelemetry(FrostyRuntime rt, boolean assistEnabled, List<String> blockers,
                                ShootingAssist.Output out, HiveObservation hive, FlywheelMonitor fly,
-                               LocalizationManager loc, Pose2d pose, DiddyControls c) {
+                               LocalizationManager loc, Pose2d pose, Qual1mainControls c) {
         telemetry.addData("Assist", assistEnabled ? out.state + " " + out.inhibits : "OFF: " + blockers.get(0));
         telemetry.addData("HIVE", "%s (%s)", hive.state, hive.evidence);
         telemetry.addData("Flywheel", "%.0f t/s %s", fly.speed(),

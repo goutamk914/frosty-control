@@ -16,7 +16,7 @@ One of four BioBuzz robot code sets. They share **everything** except `RobotConf
 - **Driver controls** — qual1main.java's sticks and buttons, driven through Pedro 3.0 (`teleop/BioBuzzTeleOp.java`):
   left stick drive/strafe, right stick X turn, X precise, RB collect, RT feed (intake only), B open stoppers, LB eject, LT turn onto the goal,
   A (hold) Limelight ball chase. Gamepad 2: Y relocalize (robot still), B turrets on/off, dpad ±ball count, back auto-stop.
-- **Intake** (`subsystems/Intake.java`) — `intake` motor + `leftServo`/`rightServo` CR servos spinning inward (diddy's
+- **Intake** (`subsystems/Intake.java`) — `intake` motor + `leftServo`/`rightServo` CR servos spinning inward (qual1main's
   directions and 500–2500 µs range). Ball-count sensors `entrySensor`/`exitSensor` are optional.
 - **Ramp** (`subsystems/Ramp.java`) — `ramp` motor carries balls up to the shooters.
 - **A stopper before every shooter** (`subsystems/Stopper.java`) — DECODE's Trigger code. In `ShooterModule`, each

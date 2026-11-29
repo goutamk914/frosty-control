@@ -26,7 +26,7 @@ import org.firstinspires.ftc.teamcode.frosty.vision.VisionFrame;
  *   A                save a Limelight snapshot + log a mark (name = runId_N)
  *   X / Y            operator marks: "HIVE tipped now" / "HIVE at rest now" (ground truth for P1)
  *   B                operator mark: "occlusion started/ended"
- *   Driving          Diddy controls (mechanisms stay off)
+ *   Driving          qual1main controls (mechanisms stay off)
  * </pre>
  * Snapshots are stored ON THE LIMELIGHT; download them from its web UI (docs/frosty/PROJECT1.md).
  */
@@ -53,7 +53,7 @@ public class FrostyVisionCapture extends LinearOpMode {
 
             HiveStateEstimator red = FrostyFactory.hiveEstimator(Alliance.RED, rt.log);
             HiveStateEstimator blue = FrostyFactory.hiveEstimator(Alliance.BLUE, rt.log);
-            DiddyControls controls = new DiddyControls();
+            Qual1mainControls controls = new Qual1mainControls();
             int snaps = 0;
             boolean pA = false, pX = false, pY = false, pB = false;
             VisionFrame last = null;

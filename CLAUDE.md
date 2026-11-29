@@ -62,7 +62,7 @@ TeamCode/src/main/java/org/firstinspires/ftc/teamcode/
 ├── tests/                    # IntakeTest, BallIntakeTest, LimelightTest, DriveMotorTest, StopperTest
 ├── singleshooter/ doubleshooter/ singleturret/ doubleturret/   # Four robot code sets (1 fixed shooter / 2 fixed shooters / 1 turret shooter / 2 turret shooters).
 │                             # Identical except RobotConfig.java; see any of their README.md. OpModes prefixed 1S / 2S / 1T / 2T.
-├── qual1main.java            # "Diddy TeleOp" (class qual1main, was Diddy.java): standalone plain-mecanum TeleOp (no Pedro/Limelight) for the current physical robot
+├── qual1main.java            # "qual1main TeleOp" (class qual1main): standalone plain-mecanum TeleOp (no Pedro/Limelight) for the current physical robot
 ├── FieldPositions.java       # Field poses (written for BLUE, mirrored for red), tag IDs, collect bounds
 ├── AlignmentCalculator.java  # Heading math (from DECODE) — unit tested
 └── PoseStorage.java          # Static singleton: persists pose between Auto → TeleOp
@@ -71,7 +71,7 @@ TeamCode/src/test/            # JUnit: AlignmentCalculator(+Table), BallCounter 
 
 **FtcRobotController/** — Core FTC SDK (do not modify).
 
-Local-only, gitignored, never push: `**/diddy2.java` and `backups/`.
+Local-only, gitignored, never push: `**/qual1main2.java` and `backups/`.
 
 ## Architecture
 
@@ -80,7 +80,7 @@ Local-only, gitignored, never push: `**/diddy2.java` and `backups/`.
 - **Ball count** comes from the two intake sensors (`BallCounter`): entry sensor +1 while pulling in / −1 while ejecting, exit sensor −1 when a ball fully leaves. `MAX_BALLS = 4`.
 - **Autos are fixed Pedro routes** (Left/Middle/Right × Red/Blue): poses and paths built once in init, each path followed in turn with a `POINT_WAIT` (2 s) hold at its end point, then a straight drive to the park spot (red (15.3, 105.9), blue mirrored). Each loop checks whether the time left is just enough to reach park, and parks early if so. Blue files are mirrored copies of red: X = 144 − X, heading = 180 − heading. Check turn direction on any exactly-180° heading change — `linear()` picks the same direction on both alliances (see `BlueMiddleAuto.path4`).
 - **Lime 1 autos** add a Limelight ball search (`BallIntakeController`, geofenced by `SEARCH_BOUNDS`) after the route, then park.
-- **Scoring (main TeleOp)**: holding **B** opens the stopper (`Stopper.shoot()`, servo only); releasing calls `hold()`. **Right trigger only runs the intake** (`intake.feed()`), never the stopper — same in Diddy and the robot-set TeleOps (B = `Scorer.openStoppers()`). No shooter/at-speed gating in the main TeleOp — that lives in the robot sets' `Scorer`.
+- **Scoring (main TeleOp)**: holding **B** opens the stopper (`Stopper.shoot()`, servo only); releasing calls `hold()`. **Right trigger only runs the intake** (`intake.feed()`), never the stopper — same in qual1main and the robot-set TeleOps (B = `Scorer.openStoppers()`). No shooter/at-speed gating in the main TeleOp — that lives in the robot sets' `Scorer`.
 - **Robot sets are full forks, not libraries.** `singleshooter/`, `doubleshooter/`, `singleturret/`, `doubleturret/` each carry their own copy of every subsystem, auto, TeleOp and test (extended with `Ramp`, `Stopper`, `Shooter`, `Turret`, `ShooterModule`, `Scorer`, and a two-CR-servo `Intake`); only `pedro/Constants` is shared. The four sets differ only in package name, OpMode name prefix and `RobotConfig.java`, so **apply any shared change to all four identically**. They do not import the top-level `subsystems/` — a fix there does not reach them (and vice versa).
 - **Pedro 3.0 drive conventions**: `follower.manual(forward, strafe, turn)` is robot-centric, positive turn = CCW. Use `follower.following()` (not `isBusy()`) to tell if a path is still running.
 

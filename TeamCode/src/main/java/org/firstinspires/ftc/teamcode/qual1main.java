@@ -43,7 +43,7 @@ import java.util.List;
  *
  * The outtake motor starts at OUTTAKE_POWER when the match starts and never stops until the end.
  */
-@TeleOp(name = "Diddy TeleOp", group = "Competition")
+@TeleOp(name = "qual1main TeleOp", group = "Competition")
 public class qual1main extends LinearOpMode {
 
     // ===== DRIVER FEEL (safe to tune on the field) =====
@@ -133,11 +133,11 @@ public class qual1main extends LinearOpMode {
             if (servo instanceof CRServoImplEx)
                 ((CRServoImplEx) servo).setPwmRange(SERVO_PWM_RANGE);
 
-        // Servo only (no Intake object): diddy runs its own intake + servos below.
+        // Servo only (no Intake object): qual1main runs its own intake + servos below.
         // Starts in HOLD. Positions/direction are tuned in Stopper (use StopperTest).
         stopper = new Stopper(hardwareMap);
 
-        telemetry.addLine("Diddy TeleOp ready");
+        telemetry.addLine("qual1main TeleOp ready");
         telemetry.addData("Outtake is on", outtake.getConnectionInfo());
         telemetry.update();
         waitForStart();
@@ -264,7 +264,7 @@ public class qual1main extends LinearOpMode {
         if (logTimer.seconds() < 0.5)
             return;
         logTimer.reset();
-        RobotLog.ii("DiddyOuttake", "check=[%s] power=%.2f mode=%s current=%.2fA pos=%d vel=%.0f | intake current=%.2fA",
+        RobotLog.ii("Qual1mainOuttake", "check=[%s] power=%.2f mode=%s current=%.2fA pos=%d vel=%.0f | intake current=%.2fA",
                 outtakeCheck, outtake.getPower(), outtake.getMode(), outtake.getCurrent(CurrentUnit.AMPS),
                 outtake.getCurrentPosition(), outtake.getVelocity(),
                 ((DcMotorEx) intake).getCurrent(CurrentUnit.AMPS));

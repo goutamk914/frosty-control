@@ -36,7 +36,7 @@ import java.util.List;
  * </ul>
  * Replay of recorded observations is done offline with ReplayCli (docs/frosty/PROJECT3.md).
  * <pre>
- *   Driving: Diddy controls (mechanisms stay off)
+ *   Driving: qual1main controls (mechanisms stay off)
  *   A  operator mark: "robot placed at reference point N" (N counts up) — for error vs truth
  *   B  operator mark: "reference point N measured value entered on sheet"
  *   Y  request relocalization (applied only while still)
@@ -91,7 +91,7 @@ public class FrostyLocalizationDiagnostic extends LinearOpMode {
             HiveStateEstimator red = FrostyFactory.hiveEstimator(Alliance.RED, rt.log);
             HiveStateEstimator blue = FrostyFactory.hiveEstimator(Alliance.BLUE, rt.log);
             TagPoseSolver solver = FrostyFactory.tagSolver(map);
-            DiddyControls controls = new DiddyControls();
+            Qual1mainControls controls = new Qual1mainControls();
             int refPoint = 0;
             boolean pA = false, pB = false, pY = false;
             while (opModeIsActive()) {

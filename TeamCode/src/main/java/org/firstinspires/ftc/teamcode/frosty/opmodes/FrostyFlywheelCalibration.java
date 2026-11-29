@@ -40,7 +40,7 @@ public class FrostyFlywheelCalibration extends LinearOpMode {
             hw = new FrostyHardware(hardwareMap, rt.arbiter, rt.log);
             rt.arbiter.claimAll(ActuatorArbiter.DRIVER, ActuatorArbiter.Actuator.values());
             FlywheelMonitor fly = FrostyFactory.flywheelMonitor(rt.log);
-            DiddyControls controls = new DiddyControls();
+            Qual1mainControls controls = new Qual1mainControls();
             telemetry.addLine("Flywheel calibration. Robot will NOT drive. A = flywheel on/off.");
             telemetry.addData("Log", rt.telemetryLine());
             telemetry.update();

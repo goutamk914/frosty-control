@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Frosty's mechanisms, configured EXACTLY like qual1main.java ("Diddy TeleOp", the working
+ * Frosty's mechanisms, configured EXACTLY like qual1main.java ("qual1main TeleOp", the working
  * competition TeleOp): same names, directions, brake modes, CR-servo pulse range, open-loop
  * flywheel, the same Stopper class. So the new OpModes drive and shoot the way the drivers
  * already know.
