@@ -212,6 +212,9 @@ public final class LocalizationManager {
 
     public Pose2d pose() { return history.latest(); }
 
+    /** Odometry pose (in the corrected frame) at a past capture time, or null if not covered. */
+    public Pose2d poseAt(long captureNanos) { return history.at(captureNanos); }
+
     public double speedInPerS() { return speed; }
 
     public double turnRateDegPerS() { return turnRate; }
