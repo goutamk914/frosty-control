@@ -68,9 +68,18 @@ public abstract class FrostyAssistTeleOp extends LinearOpMode {
             rt.arbiter.claimAll(ActuatorArbiter.DRIVER, Actuator.values());
             long now = rt.clock.nowNanos();
 
-            PinpointLocalizer odo = new PinpointLocalizer(hardwareMap, org.firstinspires.ftc.teamcode.pedro.Constants.localizerConfig);
+            // Odometry is optional here: if the Pinpoint is missing or fails, keep driving exactly
+            // like qual1main (which never uses it) and simply run without a pose.
             Pose start = PoseStorage.currentPose != null ? PoseStorage.currentPose : FieldPositions.start(isRed());
-            odo.setPose(start);
+            PinpointLocalizer odo = null;
+            try {
+                odo = new PinpointLocalizer(hardwareMap, org.firstinspires.ftc.teamcode.pedro.Constants.localizerConfig);
+                odo.setPose(start);
+            } catch (RuntimeException e) {
+                odo = null;
+                rt.log.emit(LogEvent.of("fault", now).put("component", "odometry").put("why", "init: " + e));
+            }
+            final PinpointLocalizer odoFinal = odo;
             rt.log.emit(LogEvent.of("start_pose", now).put("x", start.x()).put("y", start.y())
                     .put("h_deg", Math.toDegrees(start.heading()))
                     .put("source", PoseStorage.currentPose != null ? "PoseStorage" : "FieldPositions placeholder"));
@@ -91,7 +100,12 @@ public abstract class FrostyAssistTeleOp extends LinearOpMode {
             final HiveStateEstimator redHive = FrostyFactory.hiveEstimator(Alliance.RED, rt.log);
             final HiveStateEstimator blueHive = FrostyFactory.hiveEstimator(Alliance.BLUE, rt.log);
             LocalizationManager loc = FrostyFactory.localization(LocalizationManager.Mode.CORRECT, locBlockers,
-                    FrostyFactory.poseHistory(), PedroAdapters.localizerPoseIO(odo), rt.log);
+                    FrostyFactory.poseHistory(), new LocalizationManager.PoseIO() {
+                        @Override
+                        public void setPose(Pose2d p) {
+                            if (odoFinal != null) PedroAdapters.localizerPoseIO(odoFinal).setPose(p);
+                        }
+                    }, rt.log);
             TagPoseSolver solver = FrostyFactory.tagSolver(map);
             FlywheelMonitor fly = FrostyFactory.flywheelMonitor(rt.log);
             assist = FrostyFactory.shootingAssist(rt.log, "teleop", now);
@@ -113,9 +127,17 @@ public abstract class FrostyAssistTeleOp extends LinearOpMode {
                 now = rt.clock.nowNanos();
                 rt.loopTick(now);
                 hw.clearBulkCache();
-                odo.update();
-                Pose2d pose = PedroAdapters.fromPedro(odo.pose());
-                loc.recordOdometry(now, pose);
+                Pose2d pose = null;
+                if (odo != null) {
+                    try {
+                        odo.update();
+                        pose = PedroAdapters.fromPedro(odo.pose());
+                        loc.recordOdometry(now, pose);
+                    } catch (RuntimeException e) {
+                        rt.log.emit(LogEvent.of("fault", now).put("component", "odometry").put("why", "update: " + e));
+                        odo = null;   // stop using it; driving continues
+                    }
+                }
 
                 // ---- vision (shared by Projects 1 and 3)
                 VisionFrame frame = hasCam ? cam.read(now) : VisionFrame.none("no_camera", now, 0);
@@ -140,7 +162,7 @@ public abstract class FrostyAssistTeleOp extends LinearOpMode {
                 controls.update(gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x,
                         gamepad1.right_bumper, gamepad1.left_bumper, gamepad1.b, gamepad1.x);
                 Pose2d atCap = ours.targetValid ? loc.poseAt(ours.captureNanos) : null;
-                double aim = atCap == null ? Double.NaN : ours.aimErrorNowDeg(pose.heading, atCap.heading);
+                double aim = atCap == null || pose == null ? Double.NaN : ours.aimErrorNowDeg(pose.heading, atCap.heading);
                 boolean hiveObserved = hasCam && FrostyConfig.Features.HIVE_VISION;
                 ShootingAssist.Output out = assist.update(new ShootingAssist.Inputs(
                         assistEnabled && gamepad1.left_trigger > TRIGGER_PRESSED, gamepad1.right_stick_x,
