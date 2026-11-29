@@ -282,6 +282,31 @@ public final class FrostyConfig {
                 "guess", "relocalization rejects jumps larger than this");
         public static final Param REPLAN_THRESHOLD = Param.provisional("loc.replanThreshold", 3.0, "in",
                 "guess", "a correction this large pauses and replans active paths/targets");
+        public static final Param MAX_TAG_SPREAD = Param.provisional("loc.maxTagSpread", 3.0, "in",
+                "guess", "reject when per-tag robot poses disagree by more than this");
+        public static final Param MAX_Z_ERROR = Param.provisional("loc.maxZError", 4.0, "in",
+                "guess", "reject when the solved robot origin is this far above/below the tiles");
+        /**
+         * The Limelight Pose3D -> frosty tag-frame conversion in hw.LimelightSource has NOT been
+         * checked on a real camera. Flip to true only after the PROJECT3 "tag convention" check.
+         */
+        public static final boolean TAG_CONVENTION_VERIFIED = false;
+
+        /** Gate thresholds built from the params above. */
+        public static org.firstinspires.ftc.teamcode.frosty.localization.MeasurementGate.Limits gateLimits() {
+            return new org.firstinspires.ftc.teamcode.frosty.localization.MeasurementGate.Limits(
+                    MAX_MEAS_AGE.value, MIN_TAGS.value, MAX_TAG_DIST.value, MAX_TAG_SPREAD.value,
+                    MAX_Z_ERROR.value, MAX_SPEED.value, MAX_TURN_RATE.value, MAX_INNOVATION.value,
+                    MAX_HEADING_INNOVATION.value, RELOC_MAX.value, MIN_INTERVAL.value,
+                    Math.min(Robot.LENGTH.value, Robot.WIDTH.value) / 2.0);
+        }
+
+        /** Params that must be calibrated before CORRECT mode may run. */
+        public static Param[] correctionParams() {
+            return new Param[]{MAX_MEAS_AGE, MIN_TAGS, MAX_TAG_DIST, MAX_TAG_SPREAD, MAX_Z_ERROR, MAX_SPEED,
+                    MAX_TURN_RATE, MAX_INNOVATION, MAX_HEADING_INNOVATION, GAIN_XY, MIN_INTERVAL,
+                    Camera.FORWARD, Camera.LEFT, Camera.HEIGHT, Camera.YAW, Camera.PITCH, Camera.TRANSPORT_LATENCY};
+        }
 
         private Loc() {}
     }
