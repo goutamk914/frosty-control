@@ -53,8 +53,8 @@ public final class FrostyFactory {
                 Feed.RECOVER_TIMEOUT);
         if (hasCamera) {
             if (!Features.HIVE_VISION) b.add("Features.HIVE_VISION is false");
-            addUncalibrated(b, Aim.TX_OFFSET, Hive.STABLE_FRAMES, Hive.STABLE_TIME, Hive.MOTION_RATE, Hive.TY_JUMP,
-                    Hive.ROBOT_TURN_LIMIT, Hive.UNKNOWN_AFTER, Hive.LOST_AFTER, Hive.MOVING_HOLD, Vision.MAX_FRAME_AGE);
+            addUncalibrated(b, Aim.TX_OFFSET);
+            addUncalibrated(b, hiveParams());
         } else {
             b.add("no Limelight configured: no target observation");
             if (!Features.FEED_WITHOUT_HIVE_STATE) b.add("no camera: HIVE state cannot be observed, so feeding stays inhibited");
@@ -69,7 +69,17 @@ public final class FrostyFactory {
         if (map.isEmpty()) b.add("TagFieldMap is unmeasured (no fixed tags in BIOBUZZ; HIVE tag poses per rest state needed)");
         if (!Loc.TAG_CONVENTION_VERIFIED) b.add("Limelight tag-space convention not verified");
         addUncalibrated(b, Loc.correctionParams());
+        // The solver trusts the HIVE estimator's READY rest state, so HIVE vision must be valid too.
+        if (!Features.HIVE_VISION) b.add("Features.HIVE_VISION is false (rest state not trusted)");
+        addUncalibrated(b, hiveParams());
         return b;
+    }
+
+    /** Everything the HIVE-state estimator and the frame timing depend on. */
+    static Param[] hiveParams() {
+        return new Param[]{Hive.STABLE_FRAMES, Hive.STABLE_TIME, Hive.MOTION_RATE, Hive.TY_JUMP,
+                Hive.ROBOT_TURN_LIMIT, Hive.UNKNOWN_AFTER, Hive.LOST_AFTER, Hive.MOVING_HOLD,
+                Vision.MAX_FRAME_AGE, Vision.PIPELINE_SETTLE, Camera.TRANSPORT_LATENCY};
     }
 
     public static List<String> collectionBlockers(boolean hasCamera) {
@@ -81,7 +91,22 @@ public final class FrostyFactory {
         addUncalibrated(b, Camera.FORWARD, Camera.LEFT, Camera.HEIGHT, Camera.YAW, Camera.PITCH,
                 Collect.MAX_RANGE, Collect.MIN_DEPRESSION, Collect.TRACK_GATE, Collect.TRACK_CONFIRM_HITS,
                 Collect.TRACK_EXPIRE, Collect.FINAL_APPROACH, Collect.SERVO_KP_TURN, Collect.SERVO_FWD,
-                Collect.COLLECT_TIME, Collect.TIME_BUDGET, Collect.PATH_TIMEOUT);
+                Collect.COLLECT_TIME, Collect.TIME_BUDGET, Collect.PATH_TIMEOUT,
+                Collect.VERIFY_TIME, Collect.SEARCH_TIMEOUT, Collect.MAX_RETRIES, Collect.SPEED_EST,
+                Collect.TURN_EST, Collect.W_AGE, Collect.W_QUALITY, Collect.W_FAIL, Collect.SWITCH_MARGIN,
+                Camera.TRANSPORT_LATENCY, Vision.PIPELINE_SETTLE, Vision.MIN_BALL_CONFIDENCE,
+                FrostyConfig.Robot.LENGTH, FrostyConfig.Robot.WIDTH, FrostyConfig.Robot.INTAKE_FORWARD,
+                FrostyConfig.Field.HIVE_KEEPOUT_MARGIN);
+        return b;
+    }
+
+    /** The fixed-route baseline needs Pedro AND a measured route/corridor. */
+    public static List<String> baselineBlockers() {
+        List<String> b = new ArrayList<>();
+        if (!Features.PEDRO_CONSTANTS_FILLED) b.add("pedro/Constants.java gains are 0 (team values not in repo)");
+        if (!Collect.BASELINE_ROUTE_MEASURED) b.add("baseline route (Layout A) is a placeholder");
+        if (!Collect.CORRIDOR_VERIFIED) b.add("collection corridor not verified on a field");
+        addUncalibrated(b, Collect.TIME_BUDGET, Collect.PATH_TIMEOUT);
         return b;
     }
 

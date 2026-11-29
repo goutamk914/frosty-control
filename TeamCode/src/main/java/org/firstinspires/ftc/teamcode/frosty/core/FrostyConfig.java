@@ -374,6 +374,8 @@ public final class FrostyConfig {
          */
         public static final double[] CORRIDOR_BLUE = {6, 72, 6, 120};
         public static final boolean CORRIDOR_VERIFIED = false;
+        /** FrostyFixedCollectBaseline.ROUTE_BLUE matches measured Layout A. */
+        public static final boolean BASELINE_ROUTE_MEASURED = false;
 
         /**
          * Projection radius per detector class; NaN for classes we do not collect.

@@ -44,20 +44,20 @@ public class FrostyFixedCollectBaseline extends LinearOpMode {
             hw = new FrostyHardware(hardwareMap, rt.arbiter, rt.log);
             rt.arbiter.claimAll(OWNER, Actuator.INTAKE, Actuator.STOPPER, Actuator.FLYWHEEL);
             rt.arbiter.claimAll("pedro", Actuator.DRIVE_TRANSLATION, Actuator.DRIVE_ROTATION);
-            boolean blocked = !FrostyConfig.Features.PEDRO_CONSTANTS_FILLED;
+            java.util.List<String> blockers = org.firstinspires.ftc.teamcode.frosty.FrostyFactory.baselineBlockers();
+            org.firstinspires.ftc.teamcode.frosty.FrostyFactory.logBlockers(rt.log, "baseline", blockers, rt.clock.nowNanos());
+            boolean blocked = !blockers.isEmpty();
             boolean isRed = false, pl = false, pr = false;
             while (opModeInInit()) {
                 if ((gamepad1.dpad_left && !pl) || (gamepad1.dpad_right && !pr)) isRed = !isRed;
                 pl = gamepad1.dpad_left; pr = gamepad1.dpad_right;
                 telemetry.addData("Alliance (dpad L/R)", isRed ? "RED" : "BLUE");
-                telemetry.addData("Status", blocked ? "BLOCKED: pedro/Constants.java gains are 0 - will not move" : "ready");
+                telemetry.addData("Status", blocked ? "BLOCKED - will not move: " + blockers.get(0) : "ready");
                 telemetry.addData("Log", rt.telemetryLine());
                 telemetry.update();
             }
             if (isStopRequested()) return;
             if (blocked) {
-                rt.log.emit(LogEvent.of("blocker", rt.clock.nowNanos()).put("feature", "baseline")
-                        .put("what", "pedro constants not filled"));
                 while (opModeIsActive()) idle();
                 return;
             }

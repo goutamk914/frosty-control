@@ -37,6 +37,10 @@ public class FactoryTest {
         List<String> col = FrostyFactory.collectionBlockers(false);
         assertTrue(contains(col, "pedro/Constants.java"));
         assertTrue(contains(col, "no ball detections"));
+        assertTrue("geometry the controller drives with must be measured", contains(col, "robot.intakeForward"));
+        assertTrue(contains(col, "camera.transportLatency"));
+        assertTrue(contains(loc, "hive.stableFrames"));
+        assertTrue(contains(FrostyFactory.baselineBlockers(), "placeholder"));
     }
 
     @Test
