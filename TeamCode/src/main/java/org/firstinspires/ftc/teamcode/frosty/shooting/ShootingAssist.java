@@ -213,12 +213,13 @@ public final class ShootingAssist {
                 fault("unknown state", now);
         }
 
-        boolean engaged = state != State.MANUAL;
-        boolean commandingTurn = engaged && state != State.FAULT;
-        double turn = commandingTurn ? turnPower(in.targetValid ? in.aimErrorDeg : Double.NaN) : Double.NaN;
+        // FAULT is not engaged: the driver gets rotation, stopper and intake back immediately
+        // (the assist stays in FAULT, doing nothing, until the button is released).
+        boolean engaged = state != State.MANUAL && state != State.FAULT;
+        double turn = engaged ? turnPower(in.targetValid ? in.aimErrorDeg : Double.NaN) : Double.NaN;
         boolean open = state == State.FEED;
         trackStopper(open, now);
-        if (engaged && (lastTick == Long.MIN_VALUE || now - lastTick >= TICK_PERIOD_NANOS)) {
+        if (state != State.MANUAL && (lastTick == Long.MIN_VALUE || now - lastTick >= TICK_PERIOD_NANOS)) {
             lastTick = now;
             log.emit(LogEvent.of("assist_tick", now).put("source", source).put("state", state.name())
                     .put("aim_err_deg", in.aimErrorDeg).put("target_valid", in.targetValid)

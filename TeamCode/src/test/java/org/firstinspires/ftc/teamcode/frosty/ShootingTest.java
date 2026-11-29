@@ -330,6 +330,7 @@ public class ShootingTest {
         a.update(in(true, 0, false, Double.NaN, HiveObservation.State.LOST, true), 0);
         ShootingAssist.Output o = a.update(in(true, 0, false, Double.NaN, HiveObservation.State.LOST, true), 2100 * MS);
         assertEquals(State.FAULT, o.state);
+        assertFalse("FAULT hands control back to the driver", o.engaged);
         assertTrue(Double.isNaN(o.turnPower));
         assertFalse(o.stopperOpen);
         assertTrue(a.faultReason().contains("no target"));
