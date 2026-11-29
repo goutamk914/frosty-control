@@ -358,6 +358,41 @@ public final class FrostyConfig {
                 "guess; AUTO is 30 s (CM 10.4)", "collection stops when this budget is used");
         public static final Param PATH_TIMEOUT = Param.provisional("collect.pathTimeout", 4000, "ms",
                 "guess", "abandon a path segment that runs longer than this");
+        public static final Param SEARCH_TIMEOUT = Param.provisional("collect.searchTimeout", 3000, "ms",
+                "guess", "stop (DONE) if no eligible ball is tracked within this time");
+        public static final Param MAX_PICKUPS = Param.provisional("collect.maxPickups", 4, "balls",
+                "upper bound from CM G407 (control <= 4); minus balls already held", "stop after this many");
+        /**
+         * Verified corridor {minX, maxX, minY, maxY}, FIELD inches, BLUE side (mirrored for red).
+         * Placeholder copied from FieldPositions.Blue.COLLECT_BOUNDS; measure the legal AUTO area.
+         */
+        public static final double[] CORRIDOR_BLUE = {6, 72, 6, 120};
+        public static final boolean CORRIDOR_VERIFIED = false;
+
+        /**
+         * Projection radius per detector class; NaN for classes we do not collect.
+         * Only POLLEN by default: G408 forbids controlling the OPPONENT's NECTAR, and the
+         * detector's class names are not known yet. Add alliance-colored NECTAR classes only
+         * after the model's labels are confirmed.
+         */
+        public static double radiusFor(String className) {
+            if (className == null) return Double.NaN;
+            String c = className.toLowerCase(java.util.Locale.US);
+            if (c.contains("pollen") || c.contains("yellow")) return Field.POLLEN_DIAMETER.value / 2;
+            return Double.NaN;
+        }
+
+        public static double[] corridor(boolean isRed) {
+            double[] b = CORRIDOR_BLUE;
+            return isRed ? new double[]{144 - b[1], 144 - b[0], b[2], b[3]} : b.clone();
+        }
+
+        public static org.firstinspires.ftc.teamcode.frosty.collection.CollectionController.Limits limits() {
+            return new org.firstinspires.ftc.teamcode.frosty.collection.CollectionController.Limits(
+                    TIME_BUDGET.value, SEARCH_TIMEOUT.value, PATH_TIMEOUT.value, COLLECT_TIME.value,
+                    VERIFY_TIME.value, FINAL_APPROACH.value, SERVO_KP_TURN.value, SERVO_FWD.value,
+                    Loc.REPLAN_THRESHOLD.value, (int) MAX_PICKUPS.value);
+        }
 
         private Collect() {}
     }
