@@ -1,0 +1,41 @@
+---
+title: CollectionController (generated from source)
+---
+stateDiagram-v2
+    APPROACH --> CANCELLED : cancel
+    APPROACH --> DONE : time_budget_used
+    APPROACH --> FINAL : close enough for vision approach
+    APPROACH --> SEARCH : stale_pose
+    APPROACH --> SELECT : failed attempt (retry or abandon)
+    APPROACH --> SELECT : replan  large localization correction
+    APPROACH --> SELECT : selection 
+    APPROACH --> SELECT : target lost during approach
+    COLLECT --> CANCELLED : cancel
+    COLLECT --> DONE : time_budget_used
+    COLLECT --> SEARCH : stale_pose
+    COLLECT --> SELECT : confirmed pickup (or DONE at limit)
+    COLLECT --> SELECT : failed attempt (retry or abandon)
+    COLLECT --> VERIFY : collect window over
+    FINAL --> CANCELLED : cancel
+    FINAL --> COLLECT : intake at ball
+    FINAL --> DONE : time_budget_used
+    FINAL --> SEARCH : stale_pose
+    FINAL --> SELECT : replan  large localization correction
+    FINAL --> SELECT : target lost before reaching intake
+    IDLE --> SEARCH : start
+    SEARCH --> CANCELLED : cancel
+    SEARCH --> DONE : no_eligible_targets_within_search_timeout
+    SEARCH --> DONE : time_budget_used
+    SEARCH --> SELECT : eligible track 
+    SELECT --> APPROACH : path 
+    SELECT --> CANCELLED : cancel
+    SELECT --> DONE : time_budget_used
+    SELECT --> FINAL : target within final-approach distance
+    SELECT --> SEARCH : no eligible target
+    VERIFY --> CANCELLED : cancel
+    VERIFY --> DONE : time_budget_used
+    VERIFY --> DONE : unverified attempt limit reached
+    VERIFY --> SELECT : confirmed pickup (or DONE at limit)
+    VERIFY --> SELECT : failed attempt (retry or abandon)
+    VERIFY --> SELECT : next target (unverified mode)
+    [*] --> IDLE : constructed

@@ -1,0 +1,22 @@
+---
+title: ShootingAssist (generated from source)
+---
+stateDiagram-v2
+    ACQUIRE --> ALIGN : target acquired
+    ACQUIRE --> FAULT : no target within acquire timeout
+    ACQUIRE --> MANUAL : released / driver_override / cancel
+    ALIGN --> FAULT : not ready within align timeout  
+    ALIGN --> MANUAL : released / driver_override / cancel
+    ALIGN --> READY : all conditions met
+    FAULT --> MANUAL : released / driver_override / cancel
+    FEED --> MANUAL : released / driver_override / cancel
+    FEED --> READY : feed window complete (bounded)
+    FEED --> RECOVER : readiness lost during feed  
+    MANUAL --> ACQUIRE : requested
+    READY --> ALIGN : lost  
+    READY --> FEED : stable for dwell
+    READY --> MANUAL : released / driver_override / cancel
+    RECOVER --> FAULT : not recovered within timeout  
+    RECOVER --> MANUAL : released / driver_override / cancel
+    RECOVER --> READY : readiness restored
+    [*] --> MANUAL : start
