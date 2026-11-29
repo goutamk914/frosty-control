@@ -34,7 +34,7 @@ Every claim a portfolio page or judge answer may make, linked to its evidence. *
 | E23 | State diagrams match the code | `tools/frosty/state_diagrams.py` → `docs/frosty/diagrams/*.mmd` | `tools/frosty/test_tools.py.test_state_diagrams_cover_every_state` |
 | E24 | Same recorded fixes can be replayed through different estimators | `F/localization/LocalizationReplay`, `T/ReplayCli` | `T/LocalizationTest.replayOfLogOnlyRunAppliesCorrectionsAndIsLabelled` |
 
-All of the above were verified on 2026-11-28 by `./gradlew :TeamCode:testDebugUnitTest` (127 run, 0 failed,
+All of the above were verified on 2026-11-28 by `./gradlew :TeamCode:testDebugUnitTest` (130 run, 0 failed,
 1 skipped) on **synthetic inputs**. They show the logic does what it says. They do **not** show anything about
 Frosty's real performance.
 

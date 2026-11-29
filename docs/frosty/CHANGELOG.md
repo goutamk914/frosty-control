@@ -11,6 +11,14 @@
 * **Diagnostics.** Flywheel calibration, localization diagnostic, vision capture.
 * **Tools.** `analyze.py`, `state_diagrams.py`, synthetic fixture, tool tests.
 * **Rename.** Every "diddy" became "qual1main". The competition TeleOp is now listed as **"qual1main TeleOp"** on the Driver Station; its behaviour is unchanged.
+* **Fixes from the independent code review** (see AUDIT.md):
+  * FAULT now hands control back to the driver.
+  * Blocker lists are complete.
+  * Camera results are deduped at the source, and refused pipeline switches are retried.
+  * The TeleOp survives a missing or failed Pinpoint.
+  * Ball tracks follow corrections.
+  * A frozen pose stops motion.
+  * FINAL is bounded and stays in the corridor.
 * **Fixes made during development.**
   * Tracker could merge two balls detected in one frame.
   * A ball bouncing out during COLLECT was ignored until the window ended.
