@@ -120,6 +120,8 @@ public final class ShootingAssist {
     private String faultReason = null;
     private boolean lastPermitted = false;
     private int feedWindows = 0;
+    private long lastTick = Long.MIN_VALUE;
+    private static final long TICK_PERIOD_NANOS = 50 * MonoClock.NANOS_PER_MS;   // 20 Hz while engaged
 
     public ShootingAssist(Tuning tuning, ShotReadiness readiness, EventLog log, String source, long now) {
         this.tu = tuning;
@@ -216,6 +218,14 @@ public final class ShootingAssist {
         double turn = commandingTurn ? turnPower(in.targetValid ? in.aimErrorDeg : Double.NaN) : Double.NaN;
         boolean open = state == State.FEED;
         trackStopper(open, now);
+        if (engaged && (lastTick == Long.MIN_VALUE || now - lastTick >= TICK_PERIOD_NANOS)) {
+            lastTick = now;
+            log.emit(LogEvent.of("assist_tick", now).put("source", source).put("state", state.name())
+                    .put("aim_err_deg", in.aimErrorDeg).put("target_valid", in.targetValid)
+                    .put("hive", String.valueOf(in.hiveState)).put("fly_ready", in.flywheelReady)
+                    .put("conditions_met", r.conditionsMet).put("permitted", r.permitted)
+                    .put("turn", turn).put("stopper_open", open));
+        }
         return new Output(state, engaged, turn, open, open, r.inhibits);
     }
 
