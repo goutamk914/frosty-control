@@ -107,6 +107,7 @@ public final class CollectionController implements LocalizationManager.Correctio
     private boolean cancelRequested = false;
     private String cancelReason = "";
     private int confirmedPickups = 0, unverifiedAttempts = 0, failures = 0;
+    private Pose2d lastPose = Pose2d.ZERO;
 
     public CollectionController(BallTracker tracker, TargetSelector selector, CollectionGeometry geom,
                                 AcquisitionConfirmer confirmer, NavigationPort nav, Limits limits, EventLog log) {
@@ -135,6 +136,8 @@ public final class CollectionController implements LocalizationManager.Correctio
 
     @Override
     public void onCorrection(long nowNanos, double dx, double dy, double dHeading) {
+        // Tracks were placed with the old pose: move them into the corrected frame first.
+        tracker.shiftAll(dx, dy);
         if (Math.hypot(dx, dy) >= lim.replanIn && (state == State.APPROACH || state == State.FINAL)) {
             replanRequested = true;
         }
@@ -170,7 +173,7 @@ public final class CollectionController implements LocalizationManager.Correctio
             case SELECT: return selectAndPlan(now, pose);
             case APPROACH: return approach(now, pose, inState);
             case FINAL: return finalApproach(now, pose);
-            case COLLECT: return collect(now, inState);
+            case COLLECT: lastPose = pose; return collect(now, inState);
             case VERIFY: return verify(now, inState);
             default:
                 nav.stop();
@@ -253,6 +256,16 @@ public final class CollectionController implements LocalizationManager.Correctio
 
     private Output finalApproach(long now, Pose2d pose) {
         BallTracker.Track t = tracker.get(target);
+        if (ms(now - stateSince) > lim.pathTimeoutMs) {
+            nav.stop();
+            fail("final_approach_timeout", now);
+            return out(true);
+        }
+        if (!geom.robotFits(pose.x, pose.y)) {
+            nav.stop();
+            fail("left_corridor_during_final_approach", now);
+            return out(true);
+        }
         if (replanRequested) {
             replanRequested = false;
             nav.stop();
@@ -288,9 +301,9 @@ public final class CollectionController implements LocalizationManager.Correctio
             fail("ball_bounced_out", now);
             return out(true);
         }
-        if (inState >= lim.collectMs) {
+        if (inState >= lim.collectMs || !geom.robotFits(lastPose.x, lastPose.y)) {
             nav.stop();
-            to(State.VERIFY, "collect window over", now);
+            to(State.VERIFY, inState >= lim.collectMs ? "collect window over" : "corridor edge reached", now);
             return out(true);
         }
         nav.manual(lim.servoFwd * 0.5, 0, 0);   // creep through the ball with the intake running
@@ -366,6 +379,7 @@ public final class CollectionController implements LocalizationManager.Correctio
                 .put("reason", why).put("track", target).put("path", pathId));
         state = next;
         stateSince = now;
+        if (next != State.APPROACH && next != State.FINAL) replanRequested = false;   // never act on a stale request
     }
 
     private Output out(boolean intake) {

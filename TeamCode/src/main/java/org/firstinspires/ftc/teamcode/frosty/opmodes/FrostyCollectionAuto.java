@@ -115,6 +115,8 @@ public class FrostyCollectionAuto extends LinearOpMode {
                 controller.start(rt.clock.nowNanos());
             }
 
+            org.firstinspires.ftc.teamcode.frosty.core.PoseWatchdog watchdog =
+                    new org.firstinspires.ftc.teamcode.frosty.core.PoseWatchdog(FrostyConfig.Collect.POSE_STALE.nanos());
             int current = -1;
             long lastSelectLog = Long.MIN_VALUE;
             while (opModeIsActive()) {
@@ -124,12 +126,16 @@ public class FrostyCollectionAuto extends LinearOpMode {
                 if (odo != null) odo.update();
                 pose = PedroAdapters.fromPedro(follower != null ? follower.pose() : odo.pose());
                 loc.recordOdometry(now, pose);
+                watchdog.update(now, pose);
                 VisionFrame f = cam != null ? cam.read(now) : VisionFrame.none("no_camera", now, 0);
                 if (f.valid) tracker.ingest(f, loc.poseAt(f.captureNanos), proj, FrostyFactory.RADIUS, now);
 
                 String status;
                 if (controller != null) {
-                    CollectionController.Output out = controller.update(now, pose, pose.isFinite());
+                    CollectionController.State cs = controller.state();
+                    boolean driving = cs == CollectionController.State.APPROACH || cs == CollectionController.State.FINAL
+                            || cs == CollectionController.State.COLLECT;
+                    CollectionController.Output out = controller.update(now, pose, watchdog.fresh(now, pose, driving));
                     hw.setIntake(OWNER, out.intakeOn ? FrostyHardware.IntakeMode.COLLECT : FrostyHardware.IntakeMode.OFF);
                     status = out.state + " (" + controller.mode() + ") attempts " + controller.unverifiedAttempts()
                             + " confirmed " + controller.confirmedPickups();

@@ -364,6 +364,8 @@ public final class FrostyConfig {
                 "guess; AUTO is 30 s (CM 10.4)", "collection stops when this budget is used");
         public static final Param PATH_TIMEOUT = Param.provisional("collect.pathTimeout", 4000, "ms",
                 "guess", "abandon a path segment that runs longer than this");
+        public static final Param POSE_STALE = Param.provisional("collect.poseStale", 300, "ms",
+                "guess", "pose unchanged this long while driving = frozen odometry -> stop");
         public static final Param SEARCH_TIMEOUT = Param.provisional("collect.searchTimeout", 3000, "ms",
                 "guess", "stop (DONE) if no eligible ball is tracked within this time");
         public static final Param MAX_PICKUPS = Param.provisional("collect.maxPickups", 4, "balls",

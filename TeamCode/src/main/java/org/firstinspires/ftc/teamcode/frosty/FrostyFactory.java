@@ -96,7 +96,7 @@ public final class FrostyFactory {
                 Collect.TURN_EST, Collect.W_AGE, Collect.W_QUALITY, Collect.W_FAIL, Collect.SWITCH_MARGIN,
                 Camera.TRANSPORT_LATENCY, Vision.PIPELINE_SETTLE, Vision.MIN_BALL_CONFIDENCE,
                 FrostyConfig.Robot.LENGTH, FrostyConfig.Robot.WIDTH, FrostyConfig.Robot.INTAKE_FORWARD,
-                FrostyConfig.Field.HIVE_KEEPOUT_MARGIN);
+                FrostyConfig.Field.HIVE_KEEPOUT_MARGIN, Collect.POSE_STALE);
         return b;
     }
 

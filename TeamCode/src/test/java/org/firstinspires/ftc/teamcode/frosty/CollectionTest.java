@@ -385,6 +385,47 @@ public class CollectionTest {
     }
 
     @Test
+    public void correctionShiftsTracksAndStaleReplanIsCleared() {
+        Pose2d robot = new Pose2d(20, 20, 0);
+        BallTracker tr = trackerWith(robot, new double[]{50, 20});
+        CollectionController c = controller(tr, AcquisitionConfirmer.NONE, new FakeNav(), EventLog.disabled());
+        double x0 = tr.tracks().get(0).x();
+        c.onCorrection(0, 1.5, -1, 0);                         // small correction while IDLE
+        assertEquals(x0 + 1.5, tr.tracks().get(0).x(), 1e-9);
+        c.start(0);
+        c.update(10 * MS, robot, true);
+        assertEquals(State.SELECT, c.state());                  // not a replan: flag was never set
+    }
+
+    @Test
+    public void finalApproachIsBoundedAndStaysInCorridor() {
+        Pose2d robot = new Pose2d(32, 20, 0);
+        BallTracker tr = trackerWith(robot, new double[]{50, 20});
+        FakeNav nav = new FakeNav();
+        CollectionController c = controller(tr, AcquisitionConfirmer.NONE, nav, EventLog.disabled());
+        c.start(0);
+        c.update(10 * MS, robot, true);
+        c.update(20 * MS, robot, true);
+        assertEquals(State.FINAL, c.state());
+        c.update(30 * MS, new Pose2d(32, 2, 0), true);         // footprint outside corridor
+        assertEquals(State.SELECT, c.state());
+        assertEquals(1, c.failures());
+    }
+
+    @Test
+    public void watchdogFlagsFrozenPoseOnlyWhileMoving() {
+        org.firstinspires.ftc.teamcode.frosty.core.PoseWatchdog w =
+                new org.firstinspires.ftc.teamcode.frosty.core.PoseWatchdog(300 * MS);
+        Pose2d p = new Pose2d(10, 10, 0);
+        w.update(0, p);
+        w.update(400 * MS, p);
+        assertTrue("still robot: same pose is fine", w.fresh(400 * MS, p, false));
+        assertFalse("driving but frozen: stale", w.fresh(400 * MS, p, true));
+        w.update(410 * MS, new Pose2d(10.1, 10, 0));
+        assertTrue(w.fresh(410 * MS, new Pose2d(10.1, 10, 0), true));
+    }
+
+    @Test
     public void bouncedBallIsRetriedThenAbandoned() {
         Pose2d robot = new Pose2d(32, 20, 0);
         BallTracker tr = trackerWith(robot, new double[]{50, 20});

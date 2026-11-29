@@ -157,6 +157,18 @@ public final class BallTracker {
         }
     }
 
+    /**
+     * Move every track by an applied localization correction (field inches), so tracks stay in
+     * the same frame as the corrected pose. Heading corrections are not applied to tracks
+     * (heading correction is disabled; see PROJECT3).
+     */
+    public void shiftAll(double dx, double dy) {
+        for (Track t : tracks) {
+            t.x += dx;
+            t.y += dy;
+        }
+    }
+
     /** Record a failed pickup attempt; abandon after too many. */
     public void markFailed(int id, long now) {
         Track t = get(id);
